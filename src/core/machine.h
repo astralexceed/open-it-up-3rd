@@ -150,6 +150,10 @@ class Machine {
   // Port option, not part of the original game: every arrow is stepped by the machine on
   // its exact time and judged PERFECT. The player's own steps still light the pads.
   void set_auto_play(bool on) { auto_play_ = on; }
+  // Port option, not part of the original game (anti screen burn): the life bar, its warning
+  // and DEMO, drawn by the original on every other frame, stay on screen with the average of
+  // the two frames instead of flickering at 30 Hz, which can mark some screens.
+  void set_steady_hud(bool on) { steady_hud_ = on; }
 
   void frame(DrawList& out);
 
@@ -327,6 +331,7 @@ class Machine {
   // 1st's and 2nd's FixedClock); the steps of this frame's inputs go to their own tick.
   bool timed_ = false;
   bool auto_play_ = false;
+  bool steady_hud_ = false;
   double now_ms_ = 0, song_ms_ = 0, input_ms_ = 0;
   bool has_music_ = false;
   FixedClock song_clock_;

@@ -43,6 +43,7 @@ NSDictionary<NSString*, NSDictionary<NSString*, NSString*>*>* Texts() {
       @"displayFullscreen" : @"Fullscreen",
       @"launch" : @"Launch game",
       @"autoPlay" : @"AUTO PLAY (every arrow PERFECT)",
+      @"steadyHud" : @"Anti screen burn (no flicker)",
       @"mapControls" : @"Map controls",
       @"calibrateAudio" : @"Calibrate audio",
       @"chooseChd" : @"Choose CHD file",
@@ -84,6 +85,7 @@ NSDictionary<NSString*, NSDictionary<NSString*, NSString*>*>* Texts() {
       @"displayFullscreen" : @"Pantalla completa",
       @"launch" : @"Lanzar juego",
       @"autoPlay" : @"AUTO PLAY (todas las flechas en PERFECT)",
+      @"steadyHud" : @"Anti quemado de pantalla (sin parpadeo)",
       @"mapControls" : @"Mapear controles",
       @"calibrateAudio" : @"Calibrar audio",
       @"chooseChd" : @"Elegir archivo CHD",
@@ -129,6 +131,7 @@ NSColor* Warning() { return [NSColor colorWithSRGBRed:1.0 green:0x8a / 255.0 blu
   NSButton* _addSounds;
   NSButton* _launch;
   NSButton* _autoPlay;
+  NSButton* _steadyHud;
   NSButton* _mapKeys;
   NSButton* _calibrate;
   NSPopUpButton* _aspect;
@@ -259,6 +262,9 @@ NSColor* Warning() { return [NSColor colorWithSRGBRed:1.0 green:0x8a / 255.0 blu
   _autoPlay = [NSButton checkboxWithTitle:@"" target:self action:@selector(settingChanged:)];
   [_stack addArrangedSubview:_autoPlay];
   [_autoPlay.widthAnchor constraintEqualToConstant:_width].active = YES;
+  _steadyHud = [NSButton checkboxWithTitle:@"" target:self action:@selector(settingChanged:)];
+  [_stack addArrangedSubview:_steadyHud];
+  [_steadyHud.widthAnchor constraintEqualToConstant:_width].active = YES;
   _mapKeys = [self addButtonWithAction:@selector(mapKeys:)];
   _calibrate = [self addButtonWithAction:@selector(calibrate:)];
 
@@ -322,6 +328,8 @@ NSColor* Warning() { return [NSColor colorWithSRGBRed:1.0 green:0x8a / 255.0 blu
   [self fillPopup:_display keys:@[ @"displayWindowed", @"displayFullscreen" ] selected:_settings.fullscreen ? 1 : 0];
   _autoPlay.title = [self text:@"autoPlay"];
   _autoPlay.state = _settings.auto_play ? NSControlStateValueOn : NSControlStateValueOff;
+  _steadyHud.title = [self text:@"steadyHud"];
+  _steadyHud.state = _settings.steady_hud ? NSControlStateValueOn : NSControlStateValueOff;
   [self renderControls];
   [self renderStatus];
 }
@@ -375,6 +383,7 @@ NSColor* Warning() { return [NSColor colorWithSRGBRed:1.0 green:0x8a / 255.0 blu
   _settings.wide = _aspect.indexOfSelectedItem == 1;
   _settings.fullscreen = _display.indexOfSelectedItem == 1;
   _settings.auto_play = _autoPlay.state == NSControlStateValueOn;
+  _settings.steady_hud = _steadyHud.state == NSControlStateValueOn;
   piu::desktop::save_settings(_settings);
 }
 

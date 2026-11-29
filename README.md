@@ -121,6 +121,10 @@ To follow the songs without a dance pad, turn on **AUTO PLAY (every arrow PERFEC
 
 Songs played with AUTO PLAY count like any other: the score and the grade show them, and they can earn the [extra stage and the hidden songs](#extra-stage-and-hidden-songs). It is saved with the other settings, so remember to turn it off when you want to play for real. It is not part of the original game and does not change the demo.
 
+### Anti screen burn
+
+The original draws the life bar, its low-life warning and the DEMO sign on every other frame, so they flicker 30 times a second (on a CRT they looked half bright). Shown for a long time, that flicker can leave marks on some modern screens. Turn on **Anti screen burn (no flicker)** in **Additional settings** and they stay on screen without flickering, at the brightness the flicker gives to the eye. It only changes how they look, not the game, and it is not part of the original game.
+
 ### Life and grades
 
 PERFECT and GREAT raise the life bar and keep the combo; GOOD breaks the combo; BAD and MISS break it and take life, a MISS much more. STAGE BREAK sets from which stage the life bar can run out mid-song and end the game; with the default setting it cannot happen on stage 1.

@@ -212,7 +212,10 @@ void Machine::draw_modifiers(Gl2D& gl) {
   if (piece >= 0) ui_.piece(gl, 0x117, 0x1b8, piece);
   if ((players_ & 0x100000) != 0) {
     // DEMO, blinking, at (120, 20) and (520, 20): piece 38 of arrow542.
-    if (game_frame_ % 2 != 0) {
+    if (steady_hud_) {
+      // Anti screen burn: blends like the two frames together (0.5 * yellow + 0.5 * half black).
+      gl.color(0.6667f, 0.6667f, 0.1333f, 0.75f);
+    } else if (game_frame_ % 2 != 0) {
       gl.color(1, 1, 0.2f, 1);
     } else {
       gl.color(0, 0, 0, 0.5f);

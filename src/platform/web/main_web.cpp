@@ -162,6 +162,7 @@ struct Engine {
   std::string error;
   int audio_offset_ms = 0;
   bool auto_play = false;
+  bool steady_hud = false;
   // The inputs held, as the desktop counts them (actions of KeyMap).
   std::set<int> held;
   int coins_waiting = 0;
@@ -217,11 +218,17 @@ EMSCRIPTEN_KEEPALIVE void piu_set_wide(int wide) { engine->renderer.set_wide(wid
 EMSCRIPTEN_KEEPALIVE void piu_set_audio_offset(int ms) { engine->audio_offset_ms = ms; }
 // AUTO PLAY (port option): every arrow PERFECT. Takes effect at the next power-on.
 EMSCRIPTEN_KEEPALIVE void piu_set_auto_play(int on) { engine->auto_play = on != 0; }
+// Anti screen burn (port option): no flickering life bar or DEMO. Takes effect at once.
+EMSCRIPTEN_KEEPALIVE void piu_set_steady_hud(int on) {
+  engine->steady_hud = on != 0;
+  if (engine->machine) engine->machine->set_steady_hud(engine->steady_hud);
+}
 
 // Turns the machine on: reads the EEPROM and the files of the first screens. Async.
 EMSCRIPTEN_KEEPALIVE int piu_power_on() {
   engine->machine = std::make_unique<piu::Machine>(engine->host);
   engine->machine->set_auto_play(engine->auto_play);
+  engine->machine->set_steady_hud(engine->steady_hud);
   engine->held.clear();
   engine->coins_waiting = 0;
   engine->coin_held = false;

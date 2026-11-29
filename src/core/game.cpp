@@ -746,16 +746,18 @@ void Machine::draw_life(Gl2D& gl, int player) {
   gl.translate(player == 0 ? 32.0f : 352.0f, 445);
   draw_sp2(gl, ui_.arrow542, kPieceLifeFrame);
   const bool warning = config_.stage_break != 0 && config_.stage_break - 1 <= stage_ && (players_ & 0x40) == 0 &&
-                       p_[0].life < 0xb4 && p_[1].life < 0xb4 && game_frame_ % 2 == 0;
+                       p_[0].life < 0xb4 && p_[1].life < 0xb4 && (steady_hud_ || game_frame_ % 2 == 0);
+  // Anti screen burn: on every frame at half strength, what the eye sees of the flicker.
+  const float lit = steady_hud_ ? 0.5f : 1.0f;
   if (warning) {
-    gl.color(1, 1, 0, 1);
+    gl.color(1, 1, 0, lit);
     if (player == 1) gl.translate(42, 0);
     draw_sp2(gl, ui_.arrow542, kPieceLifeWarning);
     if (player == 1) gl.translate(-42, 0);
   }
-  gl.color(1, 1, 1, 1);
+  gl.color(1, 1, 1, lit);
   // The bar is drawn on odd frames only, from the texture of piece 37.
-  if (game_frame_ % 2 != 0 && kPieceLifeBar < static_cast<int>(ui_.arrow542.pieces.size())) {
+  if ((steady_hud_ || game_frame_ % 2 != 0) && kPieceLifeBar < static_cast<int>(ui_.arrow542.pieces.size())) {
     const TextureId bar = ui_.arrow542.pieces[kPieceLifeBar].texture.id;
     if (player == 0) {
       const auto x = static_cast<float>(k);
@@ -767,6 +769,7 @@ void Machine::draw_life(Gl2D& gl, int player) {
       gl.quad(bar, {x, 32, u, 0.125f}, {x, 0, u, 0.25f}, {-1, 0, 1, 0.25f}, {-1, 32, 1, 0.125f});
     }
   }
+  gl.color(1, 1, 1, 1);
   gl.pop();
 }
 

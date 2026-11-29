@@ -23,6 +23,8 @@ struct Settings {
   int audio_offset_ms = 0;
   // AUTO PLAY (port option): the machine steps every arrow, all of them PERFECT.
   bool auto_play = false;
+  // Anti screen burn (port option): the life bar and DEMO do not flicker.
+  bool steady_hud = false;
 };
 
 Settings load_settings();
