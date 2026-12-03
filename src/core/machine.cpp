@@ -285,6 +285,7 @@ void Machine::title_load() {
   frame_count_ = 0;
   players_ = 0;
   stage_ = 0;
+  mods_[0] = mods_[1] = 0;  // The title clears the modifiers too.
   load_bga(screen_, "82");
   state_ = kStateTitle;
 }
@@ -319,12 +320,15 @@ void Machine::title_play(Gl2D& gl) {
     state_ = kStateChoice;
   }
   if (credits() != 0) {
+    // A player who joins restarts the attract loop's turns.
     if ((players_ & 1) == 0 && (pressed_ & input::kCenter) != 0) {
+      attract_turn_ = 0;
       spend_credit();
       players_ |= 1;
     } else {
       if ((players_ & 2) != 0) return;
       if ((pressed_ & (input::kCenter << input::kPlayer2Shift)) == 0) return;
+      attract_turn_ = 0;
       spend_credit();
       players_ |= 2;
     }
@@ -469,7 +473,8 @@ void Machine::draw_hud(Gl2D& gl) {
   const auto blink = static_cast<float>(std::fabs(static_cast<float>(static_cast<int>(ticks_ % 200) - 100) * 0.01f) + 0.2);
   gl.color(1, 1, 1, blink);
   if (state_ < kStateSelect) {
-    if (state_ == 2) {
+    // In the game, but not in the demo.
+    if (state_ == 2 && (players_ & 0x100000) == 0) {
       if ((players_ & 1) == 0) ui_.piece(gl, 0x30, 0x16, kPieceWait);
       if ((players_ & 2) == 0) ui_.piece(gl, 0x1a8, 0x16, kPieceWait);
     }

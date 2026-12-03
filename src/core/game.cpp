@@ -172,8 +172,9 @@ void Machine::judge(std::uint32_t pressed) {
     const auto t100 = static_cast<int>(static_cast<unsigned>(clock_ * 100) / 240u);
     segment_ = t100 < c.change[0] ? 0 : (t100 < c.change[1] ? 1 : 2);
   }
-  int p = static_cast<int>(static_cast<float>(static_cast<long long>(clock_ - c.start[segment_] * 240 / 100)) *
-                           c.bpm[segment_] * 0.004166666883975267f);
+  // In the x87's extended precision (double here): time x bpm x (float) 1/240.
+  int p = static_cast<int>(static_cast<double>(clock_ - c.start[segment_] * 240 / 100) * c.bpm[segment_] *
+                           static_cast<double>(0.004166666883975267f));
   if (!demo) p -= 13;
   int row = p * c.rows_per_beat / 60 + 1;
   if (row < 0 || row > 0x7ff) row = 0;
@@ -407,12 +408,12 @@ void Machine::score(int player, char judgment) {
 
 void Machine::game_play(Gl2D& gl) {
   // TEST goes to the service menu from any phase; CLEAR (phase 6) leaves the
-  // song for state 0.
-  if ((pressed_ & input::kTest) != 0) game_phase_ = 5;
-  if ((pressed_ & input::kClear) != 0 && game_phase_ != 5) {
+  // song for state 0. CLEAR is tested after TEST, so with both it wins.
+  if ((pressed_ & input::kClear) != 0) {
     game_quit();
     return;
   }
+  if ((pressed_ & input::kTest) != 0) game_phase_ = 5;
   const int t = game_frame_;
   bga_color(1, 1);
   switch (game_phase_) {
@@ -551,7 +552,8 @@ void Machine::game_step(Gl2D& gl) {
     return;
   }
   const Chart3& c = chart3_;
-  position_ = static_cast<int>(static_cast<float>(song_time_ - c.start[segment_] * 240 / 100) * c.bpm[segment_]);
+  // The x87 keeps the product in extended precision before truncating: double, not float.
+  position_ = static_cast<int>(static_cast<double>(song_time_ - c.start[segment_] * 240 / 100) * c.bpm[segment_]);
   beat60_ = position_ / 0xf0;
   flash_ = ((beat60_ + 6000) % 0x3c) / 0x2d;
   if (flash_ < 0) flash_ = 0;
@@ -712,11 +714,8 @@ void Machine::draw_judgment(Gl2D& gl, int slot) {
       gl.translate(-26, 0);
     }
   };
-  if (p.combo >= 4) {
-    gl.push();
-    number(p.combo);
-    gl.pop();
-  }
+  // No push: after the combo, the misses (if both) are 68 to the left.
+  if (p.combo >= 4) number(p.combo);
   if (p.miss_combo >= 4) {
     gl.color(1, 0.2f, 0.2f, 1);
     number(p.miss_combo);
@@ -813,7 +812,9 @@ void Machine::results_play(Gl2D& gl) {
     // P1's score at x 160 and its counts at 176; P2's at 588 and 488.
     const int score_x = k == 0 ? 0xa0 : 0x24c;
     const int count_x = k == 0 ? 0xb0 : 0x1e8;
-    if (f > 10) number(p.score, score_x, 0x10, 7);
+    // In the mode 0x40 the seven digits are the rating x 100000 (truncated), not the score.
+    const int shown = (players_ & 0x40) != 0 ? static_cast<int>(static_cast<double>(p.ratio) * 100000.0) : p.score;
+    if (f > 10) number(shown, score_x, 0x10, 7);
     constexpr int kRowY[6] = {0x157, 0x125, 0xf3, 0xc1, 0x8f, 0x4e};
     const int values[6] = {p.counts[0], p.counts[1], p.counts[2], p.counts[3], p.counts[4], p.max_combo};
     for (int i = 0; i < 6; ++i) {
@@ -948,13 +949,14 @@ void Machine::next_stage() {
   if (stage_ >= 0 && stage_ < 4) stage_ratio_[stage_] = p_[0].ratio < p_[1].ratio ? p_[1].ratio : p_[0].ratio;
   ++stage_;
   if (config_.game_mode == 0) {
+    // The ratios are compared as integers against the bits of 0.9 and 0.8 (jl): equal passes.
     bool more = false;
     if ((players_ & 0x100) != 0) {
       more = stage_ < 3;
     } else if ((players_ & 0x200) != 0) {
-      more = stage_ < 3 || (stage_ == 3 && stage_ratio_[0] > 0.9f && stage_ratio_[1] > 0.9f && stage_ratio_[2] > 0.8f);
+      more = stage_ < 3 || (stage_ == 3 && stage_ratio_[0] >= 0.9f && stage_ratio_[1] >= 0.9f && stage_ratio_[2] >= 0.8f);
     } else if ((players_ & 0x20) != 0) {
-      more = stage_ < 3 || (stage_ == 3 && stage_ratio_[0] >= 1.0f && stage_ratio_[1] > 0.9f && stage_ratio_[2] > 0.9f);
+      more = stage_ < 3 || (stage_ == 3 && stage_ratio_[0] >= 1.0f && stage_ratio_[1] >= 0.9f && stage_ratio_[2] >= 0.9f);
     } else if ((players_ & 0x40) != 0) {
       more = stage_ < 3;
     } else if ((players_ & 0xc00) != 0) {
